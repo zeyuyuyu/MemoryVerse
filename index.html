@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MemoryVerse - Collaborative Poetry Game</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .container {
+            max-width: 600px;
+            width: 90%;
+            margin: 2rem auto;
+            text-align: center;
+        }
+        .poem-container {
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 2rem;
+            margin: 2rem 0;
+            min-height: 200px;
+        }
+        .word {
+            display: inline-block;
+            font-size: 1.5rem;
+            margin: 0 0.5rem;
+            animation: fadeIn 0.5s ease-in;
+        }
+        .input-container {
+            margin: 2rem 0;
+        }
+        input[type="text"] {
+            padding: 1rem;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 25px;
+            width: 70%;
+            background: rgba(255,255,255,0.9);
+        }
+        button {
+            padding: 1rem 2rem;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 25px;
+            background: #4CAF50;
+            color: white;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        button:hover {
+            transform: scale(1.05);
+        }
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin: 1rem 0;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>MemoryVerse</h1>
+        <p>Create poetry together, one word at a time</p>
+        
+        <div class="stats">
+            <div>Contributors: <span id="contributors">0</span></div>
+            <div>Words: <span id="wordCount">0</span></div>
+        </div>
+
+        <div class="poem-container" id="poemDisplay">
+            <!-- Words will be inserted here -->
+        </div>
+
+        <div class="input-container">
+            <input type="text" id="wordInput" placeholder="Add your word..." maxlength="20">
+            <button onclick="addWord()">Add</button>
+        </div>
+    </div>
+
+    <script>
+        let poem = [];
+        let contributors = new Set();
+
+        function addWord() {
+            const input = document.getElementById('wordInput');
+            const word = input.value.trim();
+            
+            if (word && word.match(/^[a-zA-Z]+$/)) {
+                poem.push(word);
+                contributors.add('user-' + Math.random().toString(36).substr(2, 9));
+                updateDisplay();
+                input.value = '';
+                
+                // Save to localStorage
+                localStorage.setItem('poem', JSON.stringify(poem));
+                localStorage.setItem('contributors', JSON.stringify([...contributors]));
+            }
+        }
+
+        function updateDisplay() {
+            const display = document.getElementById('poemDisplay');
+            display.innerHTML = '';
+            
+            // Show only last 3 words
+            const visibleWords = poem.slice(-3);
+            
+            visibleWords.forEach(word => {
+                const wordSpan = document.createElement('span');
+                wordSpan.className = 'word';
+                wordSpan.textContent = word;
+                display.appendChild(wordSpan);
+            });
+
+            document.getElementById('contributors').textContent = contributors.size;
+            document.getElementById('wordCount').textContent = poem.length;
+        }
+
+        // Handle enter key
+        document.getElementById('wordInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') addWord();
+        });
+
+        // Load saved poem
+        window.onload = () => {
+            const savedPoem = localStorage.getItem('poem');
+            const savedContributors = localStorage.getItem('contributors');
+            
+            if (savedPoem) {
+                poem = JSON.parse(savedPoem);
+                contributors = new Set(JSON.parse(savedContributors));
+                updateDisplay();
+            }
+        };
+    </script>
+</body>
+</html>
